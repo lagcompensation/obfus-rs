@@ -62,8 +62,6 @@ pub mod detail {
     #[must_use]
     #[inline]
     pub const fn encrypt<const N: usize>(data: &[u8], seed: u64) -> [u8; N] {
-        assert!(data.len() == N);
-
         let mut output = [0u8; N];
         let mut i = 0;
         let mut key = 0u64;
