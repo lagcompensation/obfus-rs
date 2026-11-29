@@ -62,6 +62,8 @@ pub mod detail {
     #[must_use]
     #[inline]
     pub const fn encrypt<const N: usize>(data: &[u8], seed: u64) -> [u8; N] {
+        assert!(data.len() == N);
+
         let mut output = [0u8; N];
         let mut i = 0;
         let mut key = 0u64;
@@ -109,23 +111,24 @@ impl<const N: usize> Drop for ObfuscatedString<N> {
 
 impl<const N: usize> ObfuscatedString<N> {
     /// Decrypts encrypted bytes at runtime.
+    ///
+    /// # Safety
+    ///
+    /// The decrypted bytes must contain valid UTF-8.
     #[doc(hidden)]
     #[inline(never)]
-    pub fn new(data: &[u8; N], seed: u64) -> Self {
+    pub unsafe fn new_unchecked(data: &[u8; N], seed: u64) -> Self {
         Self {
             data: core::hint::black_box(detail::encrypt(data, seed)),
         }
     }
 
     /// Returns the string as a UTF-8 slice.
-    ///
-    /// # Panics
-    ///
-    /// Panics if the decrypted bytes are not valid UTF-8.
     #[inline]
     #[must_use]
     pub fn as_str(&self) -> &str {
-        core::str::from_utf8(&self.data).unwrap()
+        // SAFETY: `new_unchecked` requires the decrypted bytes to be valid UTF-8.
+        unsafe { core::str::from_utf8_unchecked(&self.data) }
     }
 }
 
@@ -187,6 +190,8 @@ macro_rules! obfstr {
         const ENCRYPTED: [u8; $value.len()] =
             $crate::detail::encrypt::<{ $value.len() }>($value.as_bytes(), SEED);
 
-        $crate::ObfuscatedString::new(&ENCRYPTED, SEED)
+        // SAFETY: ENCRYPTED was generated from a valid UTF-8 string literal
+        // using the same seed passed to new_unchecked.
+        unsafe { $crate::ObfuscatedString::new_unchecked(&ENCRYPTED, SEED) }
     }};
 }

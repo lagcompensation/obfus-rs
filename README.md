@@ -20,21 +20,6 @@ Compile-time data obfuscation library for Rust.
 - **Lightweight:** designed with minimal runtime overhead.
 - **No external dependencies**
 
-## Installation
-
-Add `obfus-rs` to your `Cargo.toml`:
-
-```toml
-[dependencies]
-obfus-rs = "0.15"
-```
-
-Or via `cargo add`:
-
-```bash
-cargo add obfus-rs
-```
-
 ## Quick Start
 
 String literals are obfuscated at compile time and decrypted when accessed:
@@ -44,7 +29,6 @@ use obfus::obfstr;
 
 fn main() {
     let secret = obfstr!("super_secret_api_key");
-
     println!("key: {}", secret);
 }
 ```

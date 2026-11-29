@@ -21,5 +21,8 @@ fn obfstr_unicode() {
 #[test]
 fn obfstr_long() {
     let str = obfstr!("this string is definitely longer than one 8-byte block");
-    assert_eq!(&*str, "this string is definitely longer than one 8-byte block");
+    assert_eq!(
+        &*str,
+        "this string is definitely longer than one 8-byte block"
+    );
 }
