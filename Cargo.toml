@@ -1,6 +1,6 @@
 [package]
 name = "obfus-rs"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 description = "Compile-time and runtime obfuscation library"
 license = "MIT"
@@ -12,6 +12,3 @@ categories = ["cryptography"]
 
 [lib]
 name = "obfus"
-
-[dependencies]
-zeroize = { version = "1", default-features = false }

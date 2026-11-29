@@ -1,116 +1,57 @@
-# obfus-rs
+# `obfus-rs`
 
 <p align="center">
-  <img src="docs/images/banner.png">
+  <img src="docs/images/banner.png" alt="obfus-rs">
 </p>
 
-Compile-time string and integer obfuscation library for Rust.
+[![Crates.io](https://img.shields.io/crates/v/obfus-rs.svg)](https://crates.io/crates/obfus-rs)
+[![Docs.rs](https://docs.rs/obfus-rs/badge.svg)](https://docs.rs/obfus-rs)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 
-> **Note:** This project is under active development. More features and improvements are planned.
+Compile-time data obfuscation library for Rust.
+
+`obfus-rs` provides lightweight, allocation-free primitives for obfuscating sensitive data in Rust applications.
 
 ## Features
 
-- Compile-time string obfuscation
-- Runtime string deobfuscation
-- Compile-time integer obfuscation
-- Support for all standard signed and unsigned integer types
-- XOR-based obfuscation
-- SplitMix64-based keystream and mask generation
-- Seed generation based on source location
-- UTF-8 support
-- Heap-allocation-free implementation
-- `no_std` support
-- Memory zeroization using `zeroize`
-- No unsafe code
+- **Compile-time data obfuscation:** reduces the visibility of embedded data in compiled binaries.
+- **`no_std` compatible:** designed for embedded systems, kernels, and bare-metal environments.
+- **Zero heap allocations:** operates without dynamic memory allocation.
+- **Lightweight:** designed with minimal runtime overhead.
 
 ## Installation
 
-Add `obfus` to your `Cargo.toml`:
+Add `obfus-rs` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-obfus = "0.1.4"
+obfus-rs = "0.15"
 ```
 
-## Example
+Or via `cargo add`:
 
-```rust
-use obfus::{obfstr, obfval};
-
-fn main() {
-    let message = obfstr!("Hello, World!");
-    let number = obfval!(12345u32);
-
-    assert_eq!(message, "Hello, World!");
-    assert_eq!(number.get(), 12345u32);
-}
+```bash
+cargo add obfus-rs
 ```
 
-## Usage
+## Quick Start
 
-### String obfuscation
-
-Use `obfstr!` to obfuscate string literals at compile time.
-
-The encrypted data is decrypted at runtime when the expression is evaluated.
+String literals are obfuscated at compile time and decrypted when accessed:
 
 ```rust
 use obfus::obfstr;
 
 fn main() {
-    let message = obfstr!("Sensitive string");
+    let secret = obfstr!("super_secret_api_key");
 
-    println!("{message}");
+    println!("key: {}", secret);
 }
 ```
 
-### Integer obfuscation
+## Security & Limitations
 
-Use `obfval!` to obfuscate integer literals at compile time.
+> **Disclaimer:** Obfuscation is **not encryption** and does not provide cryptographic security.
 
-Supported types:
-
-- Unsigned: `u8`, `u16`, `u32`, `u64`, `u128`, `usize`
-- Signed: `i8`, `i16`, `i32`, `i64`, `i128`, `isize`
-
-Access the original value using `.get()`.
-
-```rust
-use obfus::obfval;
-
-fn main() {
-    let value = obfval!(12345u32);
-    let negative = obfval!(-123i32);
-
-    assert_eq!(value.get(), 12345u32);
-    assert_eq!(negative.get(), -123i32);
-}
-```
-
-### Memory zeroization
-
-Decrypted string buffers and obfuscated integer storage are zeroized when their respective values are dropped.
-
-The library uses [`zeroize`](https://crates.io/crates/zeroize) to clear owned storage.
-
-This does not guarantee removal of every copy of a value from memory, registers, compiler-generated temporaries, or values copied by the caller.
-
-## Testing
-
-Run the test suite with Cargo:
-
-```bash
-cargo test
-```
-
-## Dependencies
-
-- [`zeroize`](https://crates.io/crates/zeroize) — securely zeroizes owned sensitive data.
-
-## Disclaimer
-
-This library is intended to make static analysis and extraction of embedded values more difficult.
-
-It is not a cryptographic library and does not provide cryptographic security. The obfuscated values can still be recovered through runtime analysis, debugging, or reverse engineering.
-
-`obfus-rs` does not guarantee that strings or integer values cannot be recovered at runtime.
+- **What it helps with:** reducing the visibility of embedded literals during basic static binary inspection.
+- **What it does not protect against:** determined reverse engineering, dynamic debugging, or runtime memory inspection while data is decrypted.
+- Never rely solely on client-side obfuscation to protect high-value secrets or cryptographic keys.
