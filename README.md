@@ -22,17 +22,17 @@ Compile-time data obfuscation library for Rust.
 
 ## Installation
 
-Add `obfus` to your `Cargo.toml`:
+Add `obfus-rs` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-obfus = "0.15"
+obfus-rs = "0.15"
 ```
 
 Or via `cargo add`:
 
 ```bash
-cargo add obfus
+cargo add obfus-rs
 ```
 
 ## Quick Start
