@@ -18,20 +18,21 @@ Compile-time data obfuscation library for Rust.
 - **`no_std` compatible:** designed for embedded systems, kernels, and bare-metal environments.
 - **Zero heap allocations:** operates without dynamic memory allocation.
 - **Lightweight:** designed with minimal runtime overhead.
+- **No external dependencies**
 
 ## Installation
 
-Add `obfus-rs` to your `Cargo.toml`:
+Add `obfus` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-obfus-rs = "0.15"
+obfus = "0.15"
 ```
 
 Or via `cargo add`:
 
 ```bash
-cargo add obfus-rs
+cargo add obfus
 ```
 
 ## Quick Start
