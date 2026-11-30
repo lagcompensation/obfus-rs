@@ -1,28 +1,28 @@
 use obfus::obfstr;
 
 #[test]
-fn obfstr_roundtrip() {
-    let str = obfstr!("Hello, World!");
-    assert_eq!(&*str, "Hello, World!");
+fn test_roundtrip() {
+    let value = obfstr!("Hello, World!");
+    assert_eq!(&*value, "Hello, World!");
 }
 
 #[test]
-fn obfstr_empty() {
-    let str = obfstr!("");
-    assert_eq!(&*str, "");
+fn test_empty() {
+    let value = obfstr!("");
+    assert_eq!(&*value, "");
 }
 
 #[test]
-fn obfstr_unicode() {
-    let str = obfstr!("Привет, мир! 🦀");
-    assert_eq!(&*str, "Привет, мир! 🦀");
+fn test_unicode() {
+    let value = obfstr!("Привет, мир! 🦀");
+    assert_eq!(&*value, "Привет, мир! 🦀");
 }
 
 #[test]
-fn obfstr_long() {
-    let str = obfstr!("this string is definitely longer than one 8-byte block");
+fn test_long() {
+    let value = obfstr!("this string is definitely longer than one 8-byte block");
     assert_eq!(
-        &*str,
+        &*value,
         "this string is definitely longer than one 8-byte block"
     );
 }

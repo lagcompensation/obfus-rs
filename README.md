@@ -28,23 +28,10 @@ String literals are obfuscated at compile time and decrypted when accessed:
 use obfus::obfstr;
 
 fn main() {
-    let secret = obfstr!("super_secret_api_key");
-    println!("key: {}", secret);
+    let value = obfstr!("Hello world!");
+    println!("{value}");
 }
 ```
-
-## Benchmarks
-
-Runtime decryption and drop overhead scales linearly with string length in bytes (using 64-bit blocks):
-
-| Case               | Median Time |
-|--------------------|-------------|
-| `obfstr/length_7`  | ~6.51 ns    |
-| `obfstr/length_8`  | ~4.32 ns    |
-| `obfstr/length_9`  | ~6.74 ns    |
-| `obfstr/length_16` | ~14.80 ns   |
-| `obfstr/length_32` | ~24.38 ns   |
-| `obfstr/length_64` | ~57.48 ns   |
 
 ## Security & Limitations
 

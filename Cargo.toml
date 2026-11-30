@@ -1,6 +1,6 @@
 [package]
 name = "obfus-rs"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 description = "Compile-time and runtime obfuscation library"
 license = "MIT"
@@ -12,10 +12,3 @@ categories = ["cryptography"]
 
 [lib]
 name = "obfus"
-
-[dev-dependencies]
-criterion = { version = "0.8", features = ["html_reports"] }
-
-[[bench]]
-name = "obfstr"
-harness = false

@@ -46,6 +46,7 @@ pub mod detail {
     }
 
     /// Generates a compile-time seed.
+    #[inline]
     #[must_use]
     pub const fn seed(file: &str, line: u32, column: u32, value: &str, salt: Option<&str>) -> u64 {
         let file_hash = hash(file);
@@ -65,11 +66,9 @@ pub mod detail {
     }
 
     /// Obfuscates a byte slice at compile time.
-    #[must_use]
     #[inline]
+    #[must_use]
     pub const fn encrypt<const N: usize>(data: &[u8], seed: u64) -> [u8; N] {
-        assert!(data.len() == N);
-
         let mut output = [0u8; N];
         let mut i = 0;
         let mut key = 0u64;
@@ -89,12 +88,12 @@ pub mod detail {
         output
     }
 
-    /// Volatile-clears a mutable byte slice.
+    /// Clears a mutable byte slice using volatile writes.
     #[inline(never)]
     pub(crate) fn zeroize(data: &mut [u8]) {
         for byte in data {
-            // SAFETY: `byte` is a valid, aligned, exclusive `&mut u8`
-            // obtained from a live slice, so a volatile write to it.
+            // SAFETY: `byte` is a valid, aligned, exclusive reference
+            // to a live `u8`, so writing zero to it is valid.
             unsafe {
                 core::ptr::write_volatile(byte, 0);
             }
@@ -116,14 +115,14 @@ impl<const N: usize> Drop for ObfuscatedString<N> {
 }
 
 impl<const N: usize> ObfuscatedString<N> {
-    /// Decrypts encrypted bytes at runtime.
+    /// Decrypts an encrypted byte array at runtime.
     ///
     /// # Safety
     ///
     /// The decrypted bytes must contain valid UTF-8.
     #[doc(hidden)]
     #[inline(never)]
-    pub unsafe fn new_unchecked(data: &[u8; N], seed: u64) -> Self {
+    pub unsafe fn from_encrypted_unchecked(data: &[u8; N], seed: u64) -> Self {
         Self {
             data: core::hint::black_box(detail::encrypt(data, seed)),
         }
@@ -133,7 +132,7 @@ impl<const N: usize> ObfuscatedString<N> {
     #[inline]
     #[must_use]
     pub fn as_str(&self) -> &str {
-        // SAFETY: `new_unchecked` requires the decrypted bytes to be valid UTF-8.
+        // SAFETY: `from_encrypted_unchecked` requires the decrypted bytes to be valid UTF-8.
         unsafe { core::str::from_utf8_unchecked(&self.data) }
     }
 
@@ -149,6 +148,13 @@ impl<const N: usize> ObfuscatedString<N> {
     #[must_use]
     pub const fn is_empty(&self) -> bool {
         N == 0
+    }
+
+    /// Returns the underlying bytes.
+    #[inline]
+    #[must_use]
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.data
     }
 }
 
@@ -215,27 +221,36 @@ impl<const N: usize> PartialEq<ObfuscatedString<N>> for str {
 
 impl<const N: usize> Eq for ObfuscatedString<N> {}
 
+/// Internal implementation for string obfuscation macros.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __obfstr {
+    ($value:expr) => {{
+        const VALUE: &'static str = $value;
+
+        const SALT: Option<&'static str> = option_env!("OBFSTR_SALT");
+        const SEED: u64 = $crate::detail::seed(file!(), line!(), column!(), VALUE, SALT);
+
+        const ENCRYPTED: [u8; VALUE.len()] =
+            $crate::detail::encrypt::<{ VALUE.len() }>(VALUE.as_bytes(), SEED);
+
+        // SAFETY: `from_encrypted_unchecked` requires the decrypted bytes to be valid UTF-8.
+        unsafe { $crate::ObfuscatedString::from_encrypted_unchecked(&ENCRYPTED, SEED) }
+    }};
+}
+
 /// Obfuscates a string literal at compile time.
-///
-/// The encrypted bytes are decrypted when the expression is evaluated.
-///
-/// # Example
-///
-/// ```
-/// let message = obfus::obfstr!("Hello, World!");
-/// assert_eq!(message, "Hello, World!");
-/// ```
 #[macro_export]
 macro_rules! obfstr {
-    ($value:literal) => {{
-        const SALT: Option<&'static str> = option_env!("OBFSTR_SALT");
-        const SEED: u64 = $crate::detail::seed(file!(), line!(), column!(), $value, SALT);
+    ($value:literal) => {
+        $crate::__obfstr!($value)
+    };
+}
 
-        const ENCRYPTED: [u8; $value.len()] =
-            $crate::detail::encrypt::<{ $value.len() }>($value.as_bytes(), SEED);
-
-        // SAFETY: ENCRYPTED was generated from a valid UTF-8 string literal
-        // using the same seed passed to new_unchecked.
-        unsafe { $crate::ObfuscatedString::new_unchecked(&ENCRYPTED, SEED) }
-    }};
+/// Obfuscates an environment variable at compile time.
+#[macro_export]
+macro_rules! obfenv {
+    ($name:literal) => {
+        $crate::__obfstr!(env!($name))
+    };
 }
