@@ -33,6 +33,19 @@ fn main() {
 }
 ```
 
+## Benchmarks
+
+Runtime decryption and drop overhead scales linearly with string length in bytes (using 64-bit blocks):
+
+| Case | Median Time |
+| --- | --- |
+| `obfstr/length_7` | ~6.51 ns |
+| `obfstr/length_8` | ~4.32 ns |
+| `obfstr/length_9` | ~6.74 ns |
+| `obfstr/length_16` | ~14.80 ns |
+| `obfstr/length_32` | ~24.38 ns |
+| `obfstr/length_64` | ~57.48 ns |
+
 ## Security & Limitations
 
 > **Disclaimer:** Obfuscation is **not encryption** and does not provide cryptographic security.

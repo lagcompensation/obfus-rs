@@ -20,7 +20,7 @@ const fn rrxmrrxmsx_0(mut value: u64) -> u64 {
 pub mod detail {
     use super::rrxmrrxmsx_0;
 
-    /// Computes a 64-bit FNV-1a hash with an additional mixing step.
+    /// Computes a 64-bit FNV-1a hash followed by an avalanche mixer.
     #[inline]
     #[must_use]
     pub const fn hash(data: &str) -> u64 {
@@ -46,13 +46,19 @@ pub mod detail {
     }
 
     /// Generates a compile-time seed.
-    pub const fn seed(file: &str, line: u32, column: u32, value: &str) -> u64 {
+    #[must_use]
+    pub const fn seed(file: &str, line: u32, column: u32, value: &str, salt: Option<&str>) -> u64 {
         let file_hash = hash(file);
         let value_hash = hash(value);
+        let salt_hash = match salt {
+            Some(salt) => hash(salt),
+            None => 0x517c_c1b7_2722_0a95,
+        };
 
         rrxmrrxmsx_0(
             file_hash
                 .wrapping_add(value_hash.rotate_left(17))
+                .wrapping_add(salt_hash.rotate_left(31))
                 .wrapping_add((line as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15))
                 .wrapping_add((column as u64).wrapping_mul(0xbf58_476d_1ce4_e5b9)),
         )
@@ -130,6 +136,20 @@ impl<const N: usize> ObfuscatedString<N> {
         // SAFETY: `new_unchecked` requires the decrypted bytes to be valid UTF-8.
         unsafe { core::str::from_utf8_unchecked(&self.data) }
     }
+
+    /// Returns the byte length of the string.
+    #[inline]
+    #[must_use]
+    pub const fn len(&self) -> usize {
+        N
+    }
+
+    /// Returns `true` if the string is empty.
+    #[inline]
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        N == 0
+    }
 }
 
 impl<const N: usize> Deref for ObfuscatedString<N> {
@@ -160,6 +180,13 @@ impl<const N: usize> fmt::Debug for ObfuscatedString<N> {
     }
 }
 
+impl<const N: usize> PartialEq for ObfuscatedString<N> {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        self.as_str() == other.as_str()
+    }
+}
+
 impl<const N: usize> PartialEq<str> for ObfuscatedString<N> {
     fn eq(&self, other: &str) -> bool {
         self.as_str() == other
@@ -171,6 +198,22 @@ impl<const N: usize> PartialEq<&str> for ObfuscatedString<N> {
         self.as_str() == *other
     }
 }
+
+impl<const N: usize> PartialEq<ObfuscatedString<N>> for &str {
+    #[inline]
+    fn eq(&self, other: &ObfuscatedString<N>) -> bool {
+        *self == other.as_str()
+    }
+}
+
+impl<const N: usize> PartialEq<ObfuscatedString<N>> for str {
+    #[inline]
+    fn eq(&self, other: &ObfuscatedString<N>) -> bool {
+        self == other.as_str()
+    }
+}
+
+impl<const N: usize> Eq for ObfuscatedString<N> {}
 
 /// Obfuscates a string literal at compile time.
 ///
@@ -185,7 +228,8 @@ impl<const N: usize> PartialEq<&str> for ObfuscatedString<N> {
 #[macro_export]
 macro_rules! obfstr {
     ($value:literal) => {{
-        const SEED: u64 = $crate::detail::seed(file!(), line!(), column!(), $value);
+        const SALT: Option<&'static str> = option_env!("OBFSTR_SALT");
+        const SEED: u64 = $crate::detail::seed(file!(), line!(), column!(), $value, SALT);
 
         const ENCRYPTED: [u8; $value.len()] =
             $crate::detail::encrypt::<{ $value.len() }>($value.as_bytes(), SEED);
