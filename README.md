@@ -1,6 +1,6 @@
 # `obfus-rs`
 
-<p align="center">
+<p style="text-align: center;">
   <img src="docs/images/banner.png" alt="obfus-rs">
 </p>
 
@@ -37,19 +37,26 @@ fn main() {
 
 Runtime decryption and drop overhead scales linearly with string length in bytes (using 64-bit blocks):
 
-| Case | Median Time |
-| --- | --- |
-| `obfstr/length_7` | ~6.51 ns |
-| `obfstr/length_8` | ~4.32 ns |
-| `obfstr/length_9` | ~6.74 ns |
-| `obfstr/length_16` | ~14.80 ns |
-| `obfstr/length_32` | ~24.38 ns |
-| `obfstr/length_64` | ~57.48 ns |
+| Case               | Median Time |
+|--------------------|-------------|
+| `obfstr/length_7`  | ~6.51 ns    |
+| `obfstr/length_8`  | ~4.32 ns    |
+| `obfstr/length_9`  | ~6.74 ns    |
+| `obfstr/length_16` | ~14.80 ns   |
+| `obfstr/length_32` | ~24.38 ns   |
+| `obfstr/length_64` | ~57.48 ns   |
 
 ## Security & Limitations
 
 > **Disclaimer:** Obfuscation is **not encryption** and does not provide cryptographic security.
 
 - **What it helps with:** reducing the visibility of embedded literals during basic static binary inspection.
-- **What it does not protect against:** determined reverse engineering, dynamic debugging, or runtime memory inspection while data is decrypted.
+- **What it does not protect against:** determined reverse engineering, dynamic debugging, or runtime memory inspection
+  while data is decrypted.
 - Never rely solely on client-side obfuscation to protect high-value secrets or cryptographic keys.
+
+## License
+
+This project is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for details.
